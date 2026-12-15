@@ -1,38 +1,372 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Website</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            line-height: 1.6;
-        }
-        h1 {
-            color: #333;
-            border-bottom: 2px solid #ccc;
-            padding-bottom: 10px;
-        }
-        .section {
-            margin: 20px 0;
-        }
-    </style>
+<meta charset="utf-8">
+<title>ChordPro Guitar Editor</title>
+<meta name="claude:search" content="ギター専用の ChordPro エディタ。左で歌詞とコードを書くと、右にコード付き歌詞と押さえ方のコードダイアグラムがリアルタイムで表示される。カポ、変則チューニング（DADGAD、Drop D、オープンチューニング）、移調に対応。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#1f1a16;--pn:#2a231d;--pv:#f3ead9;--tx:#ece2d0;--ptx:#2b2118;--mu:#a39683;--pmu:#7d6d5a;--bd:#43382d;--ac:#e0a43a;--chd:#a3361f;--ln:#d9c9aa;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e9e0cf;--pn:#f6efe1;--tx:#2b2118;--mu:#7d6d5a;--bd:#cdbf a6;--bd:#cdbfa6;--ac:#8a4b12;color-scheme:light}}
+:root[data-theme="light"]{--bg:#e9e0cf;--pn:#f6efe1;--tx:#2b2118;--mu:#7d6d5a;--bd:#cdbfa6;--ac:#8a4b12;color-scheme:light}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--tx);font:14px/1.5 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;display:flex;flex-direction:column}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
+.bar h1{font:700 15px/1 Georgia,"Hiragino Mincho ProN",serif;margin:0 6px 0 0;letter-spacing:.02em}
+.bar label{display:flex;gap:5px;align-items:center;color:var(--mu);font-size:12px}
+select,input,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:4px;padding:4px 7px}
+button{cursor:pointer}button:hover{border-color:var(--ac)}
+input#tun{width:150px;font-family:ui-monospace,Menlo,monospace}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+.ed{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--bd)}
+.tools{display:flex;flex-wrap:wrap;gap:5px;padding:6px 10px;border-bottom:1px solid var(--bd)}
+textarea{flex:1;resize:none;border:0;border-radius:0;background:var(--bg);padding:12px;font:14px/1.7 ui-monospace,Menlo,"Noto Sans Mono CJK JP",monospace;min-height:0;tab-size:2}
+.pv{overflow:auto;background:#7d7468;padding:12px;min-height:0}
+.pv h2{font:700 24px/1.2 Georgia,"Hiragino Mincho ProN",serif;margin:0}
+.pv .art{color:var(--pmu);margin:2px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tg{border:1px solid var(--ptx);border-radius:3px;padding:1px 8px;font-size:12px}
+.tg b{font-weight:700}
+.open{font:12px ui-monospace,Menlo,monospace;color:var(--pmu);margin-bottom:12px}
+.dg{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;padding-bottom:12px;border-bottom:1px dashed var(--ln)}
+.dg figure{margin:0;text-align:center;font:700 12px ui-monospace,Menlo,monospace}
+.dg svg{display:block;color:var(--ptx)}
+.row{display:flex;flex-wrap:wrap;align-items:flex-end;break-inside:avoid}
+.sg{display:inline-flex;flex-direction:column}
+.ch{color:var(--cc);font-family:var(--cf);font-weight:var(--cw);font-style:var(--cst);font-size:var(--cs);line-height:1.3;min-height:1.3em;padding-right:6px;margin-bottom:var(--cg)}
+.ly{white-space:pre}
+.sp{height:.9em}
+.cm{font-style:italic;color:var(--pmu);margin:6px 0}
+.sec{border-left:3px solid var(--chd);padding-left:12px;margin:6px 0}
+.lbl{font-size:11px;color:var(--pmu);margin-bottom:2px}
+pre.tab{font:13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.06);padding:8px 10px;margin:6px 0;overflow-x:auto}
+.empty{color:var(--pmu)}
+@media (max-width:760px){main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.ed{border-right:0;border-bottom:1px solid var(--bd)}}
+.lay{display:flex;flex-wrap:wrap;gap:6px 12px;padding:6px 12px;border-bottom:1px solid var(--bd);background:var(--pn);font-size:12px;max-height:104px;overflow:auto}
+.lay label{display:flex;gap:4px;align-items:center;color:var(--mu);white-space:nowrap}
+.lay input[type=number]{width:58px}.lay input[type=color]{padding:0;width:30px;height:24px}
+button:disabled{opacity:.4;cursor:default}
+.lay input[type=text]{width:110px}
+.lo .ch{display:none}.co .ly{display:none}.co .ch{padding-right:16px}
+.pgb{break-after:page}.pgb:last-child{break-after:auto}.pgb+.pgb{border-top:2px dashed var(--ln);margin-top:14px;padding-top:14px}
+.sbar{display:none;flex-wrap:wrap}.sbar input{width:54px}.sbar #sTm{width:58px}.sbar span{font-size:12px}
+body.stage .bar,body.stage .lay,body.stage .ed{display:none}
+body.stage main{grid-template-columns:1fr}
+body.stage .pv{background:#0d0b09;padding:16px}
+body.stage .paper{width:auto;max-width:900px;padding:8px 16px 40vh;background:#0d0b09;color:#f0e6d2;box-shadow:none;zoom:1!important}
+body.stage .content{background:none;min-height:0}
+body.stage .ch{color:#f2b84b}
+body.stage .pv .art,body.stage .open,body.stage .cm{color:#a39683}
+body.stage .tg{border-color:#a39683}
+body.stage .sbar{display:flex;position:fixed;left:0;right:0;bottom:0;gap:10px;align-items:center;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(20,16,12,.92);color:#ece2d0}
+@media print{.pgb+.pgb{border:0;margin:0;padding:0}}
+[hidden]{display:none!important}
+:root[data-theme="mono"]{--bg:#ededed;--pn:#fafafa;--tx:#111;--mu:#666;--bd:#d4d4d4;--ac:#111;--pv:#fff;--ptx:#111;--pmu:#666;--ln:#ccc;color-scheme:light}
+.gut{cursor:col-resize}.gut:hover,.gut.dr{background:var(--ac);opacity:.45}
+@media (max-width:760px){main{grid-template-columns:1fr!important}.gut{display:none}}
+body.stage main{grid-template-columns:1fr!important}body.stage .gut{display:none}
+@media print{.gut{display:none}}
+.mn.on>summary{color:var(--ac)}
+.pop .met{display:grid;gap:8px;padding:6px;min-width:200px}.pop .met label{padding:0;flex-direction:column;align-items:stretch;gap:3px;font-size:11px;color:var(--mu)}.met input[type=number]{width:100%;box-sizing:border-box}
+#mDots{display:flex;gap:6px;height:12px}#mDots i{width:12px;height:12px;border-radius:50%;background:var(--bd)}#mDots i.on{background:var(--ac)}.mrow{display:flex;gap:4px}
+.bar{gap:6px 16px;padding:8px 16px;background:var(--bg);align-items:center}
+.bar h1{font:600 12px/1 system-ui,sans-serif;letter-spacing:.08em;color:var(--mu);margin:0}
+.bar label{font-size:11px;color:var(--mu)}
+.bar label:has(#tun){display:none}
+.bar:has(#pre option[value=custom]:checked) label:has(#tun){display:flex}
+.bar .r{margin-left:auto;display:flex;gap:2px;align-items:center}
+select,input,button{background:transparent;border:1px solid var(--bd);border-radius:6px;padding:4px 8px}
+button,summary{border-color:transparent;color:var(--tx)}
+button:hover,summary:hover,.mn[open]>summary{background:var(--pn)}
+.mn{position:relative}
+.mn>summary{list-style:none;cursor:pointer;padding:4px 10px;border-radius:6px;font-size:13px;border:1px solid transparent}
+.mn>summary::-webkit-details-marker{display:none}
+.pop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:176px;display:flex;flex-direction:column;gap:1px;padding:6px;background:var(--pn);border:1px solid var(--bd);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.tools .pop{right:auto;left:0}
+.pop>button,.pop>select{text-align:left;width:100%}
+.pop label{display:flex;gap:6px;align-items:center;padding:4px 8px;font-size:13px;color:var(--tx)}
+.tools{padding:4px 12px;gap:2px;align-items:center}
+.tools button,.tools summary{font-size:12px;color:var(--mu)}
+.tools button:hover,.tools summary:hover{color:var(--tx)}
+textarea{padding:16px 18px;line-height:1.8}
+.tg{border:0;background:rgba(43,33,24,.07);border-radius:999px;padding:1px 10px}
+.sec{border-left-width:2px}
+.sbar button{border-color:#5a4e40}
+.lay{display:none;position:fixed;top:0;right:0;bottom:0;width:min(340px,92vw);max-height:none;z-index:40;box-sizing:border-box;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(16px + env(safe-area-inset-bottom,0px));grid-template-columns:1fr 1fr;gap:10px 12px;align-content:start;overflow:auto;background:var(--pn);border:0;border-left:1px solid var(--bd);box-shadow:-16px 0 40px rgba(0,0,0,.3)}
+.lay.open{display:grid}
+.lay label{flex-direction:column;align-items:stretch;gap:3px;font-size:11px}
+.lay label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px;font-size:12px}
+.lay select,.lay input[type=text],.lay input[type=number]{width:100%;box-sizing:border-box}
+.lay input[type=color]{width:100%;height:28px}
+.lay h3{grid-column:1/-1;margin:12px 0 0;font:600 11px/1 system-ui,sans-serif;letter-spacing:.08em;color:var(--ac)}
+.lh{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+.note{color:var(--ac);font-size:12px;align-self:center}
+.paper{width:var(--pw);box-sizing:border-box;margin:0 auto;padding:var(--mg);background:var(--pv);color:var(--ptx);box-shadow:0 2px 14px rgba(0,0,0,.45);font-family:var(--ff);font-size:var(--fs);line-height:var(--lh);letter-spacing:var(--ls)}
+.content{min-height:var(--ch);column-count:var(--cols);column-gap:8mm;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ch) - 1px),rgba(200,60,60,.45) calc(var(--ch) - 1px),var(--ch))}
+@media print{.bar,.lay,.ed{display:none!important}html,body{height:auto;display:block;background:#fff}main{display:block}.pv{overflow:visible;padding:0;background:none}.paper{zoom:1!important;width:auto;padding:0;box-shadow:none;background:#fff}.content{background:none;min-height:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style id='pg'></style>
 </head>
 <body>
-    <h1>Welcome to My Website</h1>
-    
-    <div class="section">
-        <h2>About</h2>
-        <p>こちらにサイトの説明を記載してください。</p>
+<div class="bar">
+  <h1>ChordPro Guitar</h1><select id='sel' aria-label='曲'></select><button id='bNew' type='button'>＋新規</button><button id='bDel' type='button'>削除</button><label><input type='checkbox' id='bSet'>全曲表示</label><button id='bStage' type='button'>ステージ</button>
+  <label>カポ <select id="capo"></select></label>
+  <label>チューニング <select id="pre"></select></label>
+  <label><input id="tun" aria-label="弦の音名（低音弦から）" placeholder="E A D G B E" spellcheck="false"></label>
+  <label>移調 <select id="trs"></select></label>
+  <label>表示 <select id="mode"><option value="shape">弾く形（カポ位置基準）</option><option value="sound">実音</option></select></label>
+</div>
+<div class='lay' id='lay'></div><datalist id='fl'></datalist>
+<main>
+  <section class="ed" aria-label="エディタ">
+    <div class="tools">
+      <button id='bUndo' type='button' disabled>↶ 戻る</button><button id='bRedo' type='button' disabled>↷ 進む</button>
+      <button id="bChord" type="button">[ ] コード挿入</button>
+      <button id="bVerse" type="button">ヴァース</button>
+      <button id="bChorus" type="button">コーラス</button>
+      <button id="bTab" type="button">タブ譜</button>
+      <button id='bPdf' type='button'>PDF出力</button><button id='bCho' type='button' hidden>.cho保存</button><button id='bTxt' type='button' hidden>.txt保存</button><button id='bDef' type='button'>コード定義</button><button id='bImp' type='button'>読込</button><input type='file' id='file' accept='.cho,.crd,.chopro,.txt,text/plain' hidden><button id='bConv' type='button'>コード行を変換</button><select id='sym' aria-label='記号挿入'><option value=''>記号…</option><option>|</option><option>|:</option><option>:|</option><option>↓</option><option>↑</option><option>/</option><option>×2</option></select><span id='note' class='note'></span>
+      <button id="bCopy" type="button">コピー</button>
     </div>
+    <textarea id="src" spellcheck="false" aria-label="ChordPro ソース"></textarea>
+  </section>
+  <section class='pv' id='pv' aria-label='プレビュー' aria-live='polite'><div class='paper' id='paper'><div class='content' id='out'></div></div></section>
+</main>
+<div class='sbar'><button id='sEx' type='button'>終了</button><button id='sPlay' type='button'>▶ 自動スクロール</button><label>BPM <input id='sBpm' type='number' value='100' min='30' max='300'></label><label>拍 <input id='sBt' type='number' value='4' min='1' max='12'></label><label>小節/行 <input id='sBr' type='number' value='2' min='0.5' max='16' step='0.5'></label><label>時間 <input id='sTm' placeholder='3:30' aria-label='演奏時間 mm:ss'></label><span id='sInfo'></span><button id='sMi' type='button'>A−</button><button id='sPl' type='button'>A＋</button></div>
+<script>
+const $=id=>document.getElementById(id);
+const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FLAT=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const ENH={Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
+const TUN={'Standard':'E A D G B E','半音下げ':'D# G# C# F# A# D#','全音下げ':'D G C F A D','Drop D':'D A D G B E','Double Drop D':'D A D G B D','Drop C':'C G C F A D','DADGAD':'D A D G A D','Open G':'D G D G B D','Open D':'D A D F# A D','Open E':'E B E G# B E','Open A':'E A C# E A E','Open C':'C G C G C E'};
+const DICT={C:'x32010',D:'xx0232',E:'022100',F:'133211',G:'320003',A:'x02220',B:'x24442',Am:'x02210',Bm:'x24432',Dm:'xx0231',Em:'022000','F#m':'244222',C7:'x32310',D7:'xx0212',E7:'020100',G7:'320001',A7:'x02020',B7:'x21202',Cmaj7:'x32000',Fmaj7:'xx3210',Am7:'x02010',Dm7:'xx0211',Em7:'022030',Dsus4:'xx0233',Asus4:'x02230',Gsus4:'3x0013',Cadd9:'x32030',Dsus2:'xx0230',Asus2:'x02200'};
+const SAMPLE=`{title: 夜明けのラグ}
+{artist: サンプル}
+{key: G}
+{capo: 2}
+{tuning: Standard}
+{comment: カポ2フレット・スタンダードチューニング}
 
-    <div class="section">
-        <h2>Contact</h2>
-        <p>連絡先情報があれば記載してください。</p>
-    </div>
+{start_of_verse: Verse 1}
+[G]朝焼けの[Em]窓を開けて
+[C]冷めた珈琲[D]ひとくち
+{end_of_verse}
+
+{start_of_chorus}
+[Am]歩き出そう[D7]いつもの道を
+[G]風はまだ[Gsus4]冷たいけど[G]
+{end_of_chorus}
+
+{comment: DADGAD などに変えるとタブ譜用のチューニング表示も更新されます}
+`;
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const mod=(a,n)=>((a%n)+n)%n;
+function trNote(n,s,fl){const i=SHARP.indexOf(ENH[n]||n);return i<0?n:(fl?FLAT:SHARP)[mod(i+s,12)]}
+function trChord(c,s){const m=c.match(/^([A-G][#b]?)([^\/]*)(?:\/([A-G][#b]?))?$/);if(!m||!s)return c;const fl=/b/.test(m[1])||/b/.test(m[3]||'')||[1,3,6,8,10].includes(mod(s,12))&&false;return trNote(m[1],s,fl)+m[2]+(m[3]?'/'+trNote(m[3],s,fl):'')}
+function diagram(f){const n=f.length,pos=f.filter(x=>typeof x==='number'&&x>0),mx=pos.length?Math.max(...pos):0,base=mx>5?Math.min(...pos):1,w=14*(n-1)+26;
+let s=`<svg viewBox="0 0 ${w} 94" width="${w*1.15}" height="108" fill="none" stroke="currentColor" stroke-width="1" role="img">`;
+for(let i=0;i<n;i++)s+=`<line x1="${13+14*i}" y1="20" x2="${13+14*i}" y2="90"/>`;
+for(let r=0;r<=5;r++)s+=`<line x1="13" y1="${20+14*r}" x2="${13+14*(n-1)}" y2="${20+14*r}" ${r===0&&base===1?'stroke-width="3"':''}/>`;
+f.forEach((v,i)=>{const x=13+14*i;if(v==='x')s+=`<path d="M${x-3} 8l6 6m0-6l-6 6"/>`;else if(v===0)s+=`<circle cx="${x}" cy="11" r="3"/>`;else s+=`<circle cx="${x}" cy="${20+14*(v-base+.5)}" r="5" fill="currentColor" stroke="none"/>`});
+if(base>1)s+=`<text x="${w-2}" y="38" font-size="9" fill="currentColor" stroke="none" text-anchor="end">${base}fr</text>`;
+return s+'</svg>'}
+function resolveTuning(v){if(!v)return{n:'Standard',notes:TUN.Standard.split(' ')};const k=Object.keys(TUN).find(k=>k.toLowerCase()===v.trim().toLowerCase());if(k)return{n:k,notes:TUN[k].split(' ')};
+const notes=v.trim().split(/[\s,]+/).filter(Boolean);const nm=Object.keys(TUN).find(k=>TUN[k]===notes.join(' '));return{n:nm||'カスタム',notes}}
+const D=/^\{\s*([A-Za-z_]+)\s*(?::|\s)\s*(.*?)\s*\}\s*$/;
+const AL={t:'title',st:'subtitle',c:'comment',soc:'start_of_chorus',eoc:'end_of_chorus',sov:'start_of_verse',eov:'end_of_verse',sot:'start_of_tab',eot:'end_of_tab',subtitle:'subtitle'};
+function song(text){
+const lines=text.split('\n'),M={},defs={};
+lines.forEach(l=>{const m=l.match(D);if(!m)return;const k=(AL[m[1].toLowerCase()]||m[1].toLowerCase());
+if(k==='define'){const d=m[2].match(/^(\S+)\s+(?:base-fret\s+\d+\s+)?frets\s+(.+)$/i);if(d)defs[d[1]]=d[2].trim().split(/\s+/).map(x=>/^[xX-]$/.test(x)?'x':parseInt(x,10))}
+else if(['title','artist','key','capo','tuning','tempo','subtitle'].includes(k))M[k]=m[2]});
+const capo=Math.max(0,parseInt(M.capo)||0),tu=resolveTuning(M.tuning),tr=parseInt($('trs').value),sound=$('mode').value==='sound',shift=tr+(sound?capo:0);
+const std=tu.notes.join(' ')===TUN.Standard,used=[];
+const disp=c=>{const d=trChord(c,shift);if(!used.includes(d))used.push(d);return d};
+let h='',sec=null,tab=false,open=false;
+const close=()=>{if(open){h+='</div>';open=false}};
+lines.forEach(raw=>{const m=raw.match(D);
+if(m){const k=AL[m[1].toLowerCase()]||m[1].toLowerCase(),v=m[2];
+if(k==='start_of_chorus'||k==='start_of_verse'){close();h+=`<div class="sec" ${k==='start_of_verse'?'style="border-color:var(--ln)"':''}>${v?`<div class="lbl">${esc(v)}</div>`:`<div class="lbl">${k==='start_of_chorus'?'Chorus':'Verse'}</div>`}`;open=true}
+else if(k==='end_of_chorus'||k==='end_of_verse')close();
+else if(k==='start_of_tab'){h+='<pre class="tab">';tab=true}
+else if(k==='end_of_tab'){h+='</pre>';tab=false}
+else if(k==='comment')h+=`<div class="cm">${esc(v)}</div>`;
+return}
+if(raw.startsWith('#'))return;
+if(tab){h+=esc(raw)+'\n';return}
+if(!raw.trim()){h+='<div class="sp"></div>';return}
+if(!/\[[^\]]*\]/.test(raw)){h+=`<div class="row"><span class="ly">${esc(raw)}</span></div>`;return}
+const p=raw.split(/\[([^\]]*)\]/);let r='<div class="row">';
+if(p[0])r+=`<span class="sg"><span class="ch"></span><span class="ly">${esc(p[0])}</span></span>`;
+for(let i=1;i<p.length;i+=2){const t=p[i+1]||'';r+=`<span class="sg"><span class="ch">${esc(disp(p[i]))}</span><span class="ly">${esc(t)||' '}</span></span>`}
+h+=r+'</div>'});
+close();if(tab)h+='</pre>';
+const keyT=M.key?trChord(M.key,shift):'';
+let head=`<h2>${esc(M.title||'無題')}</h2>${S.ta?'<div class="art">'+esc([M.artist,M.subtitle].filter(Boolean).join(' / '))+'</div>':''}<div class="tags">`;
+if(S.tc)head+=`<span class="tg"><b>Capo</b> ${capo?capo+'F':'なし'}</span>`;if(S.tt)head+=`<span class="tg"><b>${esc(tu.n)}</b> ${esc(tu.notes.join(' '))}</span>`;
+if(keyT&&S.tk)head+=`<span class="tg"><b>Key</b> ${esc(keyT)}${sound?'（実音）':''}</span>`;
+if(tr&&S.tr)head+=`<span class="tg"><b>移調</b> ${tr>0?'+':''}${tr}</span>`;
+if(M.tempo&&S.tb)head+=`<span class="tg"><b>♩=</b>${esc(M.tempo)}</span>`;
+head+='</div>';
+if(capo&&S.to)head+=`<div class="open">カポ後の開放弦（実音）: ${tu.notes.map(n=>trNote(n,capo)).join(' ')}</div>`;
+
+let dg='';if(S.dg!=='なし'&&!sound)used.forEach(c=>{const f=defs[c]||(std&&DICT[c]?DICT[c].split('').map(x=>x==='x'?'x':+x):null);if(f)dg+='<figure>'+diagram(f)+esc(c)+'</figure>'});if(dg)dg='<div class="dg">'+dg+'</div>';
+song.info={M,capo,tu};
+const body=h||'<p class="empty">左のエディタに ChordPro を入力してください。</p>';
+return S.dg==='末尾'?head+body+dg:head+dg+body}
+function render(){const t=$('src').value;$('out').innerHTML=SET?songs.map(s=>'<div class="pgb">'+song(s.t)+'</div>').join(''):song(t);if(SET)song(t);const {M,capo,tu}=song.info;
+$('capo').value=String(Math.min(capo,12));
+if(document.activeElement!==$('tun'))$('tun').value=M.tuning&&TUN[Object.keys(TUN).find(k=>k.toLowerCase()===M.tuning.toLowerCase())]||M.tuning||TUN.Standard;
+$('pre').value=tu.n in TUN?tu.n:'custom';
+}
+function setDir(n,v){const ed=$('src'),re=new RegExp('^\\{\\s*'+n+'\\s*:.*\\}\\s*$','mi');let t=ed.value;
+if(re.test(t))t=t.replace(re,`{${n}: ${v}}`);else{const ls=t.split('\n');let i=0;while(i<ls.length&&/^\{[a-z_]+\s*:.*\}\s*$/i.test(ls[i])&&!/^\{\s*(soc|sov|sot|start_of)/i.test(ls[i]))i++;ls.splice(i,0,`{${n}: ${v}}`);t=ls.join('\n')}
+ed.value=t;upd()}
+function ins(txt,back){const e=$('src'),a=e.selectionStart,b=e.selectionEnd;e.setRangeText(txt,a,b,'end');if(back)e.selectionStart=e.selectionEnd=e.selectionEnd-back;e.focus();upd()}
+let hist=[],hi=-1,tm=0;
+function hb(){$('bUndo').disabled=hi<=0;$('bRedo').disabled=hi>=hist.length-1}
+function snap(){clearTimeout(tm);const v=$('src').value;if(hist[hi]!==v){hist=hist.slice(0,hi+1);hist.push(v);if(hist.length>300)hist.shift();hi=hist.length-1}hb()}
+function save(){songs[cur].t=$('src').value;try{localStorage.setItem('cp-songs',JSON.stringify({songs,cur}))}catch(e){}fillSel()}
+function go(d){snap();const n=hi+d;if(n<0||n>=hist.length)return;hi=n;$('src').value=hist[hi];render();save();hb()}
+function upd(now=true){render();save();if(now)snap();else{clearTimeout(tm);tm=setTimeout(snap,500)}}
+// init
+for(let i=0;i<=12;i++)$('capo').add(new Option(i?i+'フレット':'なし',i));
+$('pre').add(new Option('カスタム','custom'));Object.keys(TUN).forEach(k=>$('pre').add(new Option(k,k)));
+for(let i=-6;i<=6;i++)$('trs').add(new Option(i>0?'+'+i:i,i));$('trs').value='0';
+let saved=null;try{saved=localStorage.getItem('cp-guitar')}catch(e){}
+$('src').value=saved||SAMPLE;
+$('src').addEventListener('input',()=>upd(false));
+$('src').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey){const k=e.key.toLowerCase();if(k==='z'){e.preventDefault();go(e.shiftKey?1:-1)}else if(k==='y'){e.preventDefault();go(1)}}});
+$('trs').onchange=render;$('mode').onchange=render;
+$('capo').onchange=e=>setDir('capo',e.target.value);
+$('pre').onchange=e=>{if(e.target.value!=='custom'){$('tun').value=TUN[e.target.value];setDir('tuning',e.target.value)}};
+$('tun').onchange=e=>{const v=e.target.value.trim();if(v)setDir('tuning',v)};
+$('bChord').onclick=()=>ins('[]',1);
+$('bVerse').onclick=()=>ins('\n{start_of_verse}\n\n{end_of_verse}\n',15);
+$('bChorus').onclick=()=>ins('\n{start_of_chorus}\n\n{end_of_chorus}\n',16);
+$('bTab').onclick=()=>ins('\n{start_of_tab}\ne|-----------------|\nB|-----------------|\nG|-----------------|\nD|-----------------|\nA|-----------------|\nE|-----------------|\n{end_of_tab}\n',0);
+$('bUndo').onclick=()=>go(-1);$('bRedo').onclick=()=>go(1);
+$('bPdf').onclick=()=>{const n=$('note');n.textContent='ページ右上の Export → PDF で保存できます（用紙・余白は下の設定どおり）';setTimeout(()=>n.textContent='',9000)};
+$('bCopy').onclick=async()=>{const b=$('bCopy');try{await navigator.clipboard.writeText($('src').value)}catch(e){$('src').select();try{document.execCommand('copy')}catch(_){}}b.textContent='コピーしました';setTimeout(()=>b.textContent='コピー',1400)};
+const FF={'ゴシック':'Hiragino Sans,Noto Sans JP,Yu Gothic,sans-serif','明朝':'Hiragino Mincho ProN,Noto Serif JP,Yu Mincho,serif','丸ゴシック':'Hiragino Maru Gothic ProN,Zen Maru Gothic,Yu Gothic,sans-serif','等幅':'ui-monospace,Menlo,Noto Sans Mono CJK JP,monospace'};
+const CF={'等幅':'ui-monospace,Menlo,monospace','ゴシック':FF['ゴシック'],'明朝':FF['明朝']};
+const PS={A3:[297,420],A4:[210,297],A5:[148,210],B4:[257,364],B5:[182,257],Letter:[215.9,279.4]};
+let S={ff:'ゴシック',fs:15,lh:1.5,ls:0,cf:'等幅',cs:13,cg:0,cc:'#a3361f',cb:1,ci:0,cols:1,paper:'A4',ori:'縦',mg:15,vw:'全部',dg:'なし',hd:'',pn:0,tc:1,tt:1,tk:1,tr:1,tb:1,to:1,ta:1,ffc:'',cfc:'',th:'自動'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('cp-guitar-ui')||'{}'))}catch(e){}
+const CTL=[['歌詞','','h'],['ff','歌詞フォント','sel',Object.keys(FF)],['ffc','歌詞フォント名','txt'],['fs','文字(px)','num',[8,40,1]],['lh','行間','num',[1,3,.05]],['ls','字間(em)','num',[-.05,.4,.01]],['コード','','h'],['cf','コードフォント','sel',Object.keys(CF)],['cfc','コードフォント名','txt'],['cs','コード(px)','num',[8,32,1]],['cg','コード間隔','num',[-4,16,1]],['cc','コード色','color'],['cb','太字','chk'],['ci','斜体','chk'],['用紙・印刷','','h'],['cols','段組','sel',[1,2,3]],['paper','用紙','sel',Object.keys(PS)],['ori','向き','sel',['縦','横']],['mg','余白(mm)','num',[0,40,1]],['hd','ヘッダー','txt'],['pn','頁番号','chk'],['表示','','h'],['th','配色','sel',['自動','ダーク','ライト','モノトーン']],['vw','表示','sel',['全部','歌詞のみ','コードのみ']],['dg','ダイアグラム','sel',['なし','冒頭','末尾']],['ta','表示:アーティスト','chk'],['tc','表示:Capo','chk'],['tt','表示:チューニング','chk'],['tk','表示:Key','chk'],['tr','表示:移調','chk'],['tb','表示:BPM','chk'],['to','表示:開放弦','chk']];
+function fit(){const p=$('paper'),aw=$('pv').clientWidth-24;p.style.zoom=1;const pw=p.offsetWidth;p.style.zoom=aw>0&&pw>aw?aw/pw:1}
+function applyUI(){const st=$('paper').style,P=PS[S.paper]||PS.A4,l=S.ori==='横',w=l?P[1]:P[0],h=l?P[0]:P[1],v=(k,x)=>st.setProperty('--'+k,x);
+v('ff',fam(S.ffc,FF[S.ff]));v('fs',S.fs+'px');v('lh',S.lh);v('ls',S.ls+'em');v('cf',fam(S.cfc,CF[S.cf]));v('cs',S.cs+'px');v('cg',S.cg+'px');v('cc',S.cc);v('cw',S.cb?700:400);v('cst',S.ci?'italic':'normal');v('pw',w+'mm');v('mg',S.mg+'mm');v('ch',(h-2*S.mg)+'mm');v('cols',S.cols);
+$('pg').textContent='@page{size:'+w+'mm '+h+'mm;margin:'+S.mg+'mm;'+(S.hd?'@top-center{content:'+JSON.stringify(S.hd)+';font-size:9pt}':'')+(S.pn?'@bottom-center{content:counter(page);font-size:9pt}':'')+'}';$('out').className='content'+(S.vw==='歌詞のみ'?' lo':S.vw==='コードのみ'?' co':'');{const T={'ダーク':'dark','ライト':'light','モノトーン':'mono'}[S.th],R=document.documentElement;T?R.dataset.theme=T:R.removeAttribute('data-theme')}fit();try{localStorage.setItem('cp-guitar-ui',JSON.stringify(S))}catch(e){}}
+CTL.forEach(([k,t,ty,o])=>{if(ty==='h'){const h=document.createElement('h3');h.textContent=k;$('lay').append(h);return}const lb=document.createElement('label'),el=document.createElement(ty==='sel'?'select':'input');lb.append(t+' ');
+if(ty==='sel')o.forEach(x=>el.add(new Option(x,x)));else{el.type=ty==='num'?'number':ty==='chk'?'checkbox':ty==='txt'?'text':'color';if(ty==='num'){el.min=o[0];el.max=o[1];el.step=o[2]}}
+if(ty==='chk')el.checked=!!S[k];else el.value=S[k];el.setAttribute('aria-label',t);if(k==='ffc'||k==='cfc'){el.setAttribute('list','fl');el.placeholder='例: Yu Mincho'}
+el.onchange=el.oninput=()=>{S[k]=ty==='chk'?(el.checked?1:0):(ty==='color'||ty==='txt'||isNaN(+el.value)?el.value:+el.value);applyUI();render()};lb.append(el);$('lay').append(lb)});
+try{new ResizeObserver(fit).observe($('pv'))}catch(e){}
+let SET=false,songs=[{t:$('src').value}],cur=0;
+try{const d=JSON.parse(localStorage.getItem('cp-songs'));if(d&&d.songs&&d.songs.length){songs=d.songs;cur=Math.min(d.cur||0,songs.length-1);$('src').value=songs[cur].t}}catch(e){}
+function ttl(t){const m=t.match(/^\{\s*(?:title|t)\s*:\s*(.*?)\s*\}/mi);return m?m[1]:'無題'}
+function fillSel(){const s=$('sel');s.innerHTML='';songs.forEach((x,i)=>s.add(new Option((i+1)+'. '+ttl(x.t),i)));s.value=cur}
+function openSong(i){cur=i;$('src').value=songs[i].t;hist=[];hi=-1;snap();render();save()}
+$('sel').onchange=e=>openSong(+e.target.value);
+$('bNew').onclick=()=>{songs.push({t:'{title: 新しい曲}\n{capo: 0}\n{tuning: Standard}\n\n'});openSong(songs.length-1)};
+let dt=0;$('bDel').onclick=e=>{const b=e.target;if(!dt){b.textContent='本当に削除?';dt=setTimeout(()=>{b.textContent='削除';dt=0},3000);return}clearTimeout(dt);dt=0;b.textContent='削除';if(songs.length<2){$('src').value='';upd();return}songs.splice(cur,1);openSong(Math.max(0,cur-1))};
+$('bSet').onchange=e=>{SET=e.target.checked;render()};
+$('bDef').onclick=()=>ins('\n{define: Name frets x 0 2 2 1 0}\n',0);
+$('sym').onchange=e=>{if(e.target.value)ins(e.target.value+' ',0);e.target.value=''};
+$('bImp').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{songs.push({t:String(r.result)});openSong(songs.length-1)};r.readAsText(f);e.target.value=''};
+const CR=/^[A-G][#b]?(?:m|maj|min|dim|aug|sus|add|M)?\d*(?:\([^)]*\))?(?:\/[A-G][#b]?)?$/;
+function conv(t){const L=t.split('\n'),isC=l=>l.trim()&&!/^\{/.test(l)&&l.trim().split(/\s+/).every(x=>CR.test(x)),o=[];
+for(let i=0;i<L.length;i++){const l=L[i];if(isC(l)){const nx=L[i+1],cs=[...l.matchAll(/\S+/g)];
+if(nx!==undefined&&nx.trim()&&!isC(nx)&&!/^\{/.test(nx)){let s=nx;for(let j=cs.length-1;j>=0;j--){const p=cs[j].index;if(s.length<p)s=s.padEnd(p,' ');s=s.slice(0,p)+'['+cs[j][0]+']'+s.slice(p)}o.push(s);i++}
+else o.push(cs.map(m=>'['+m[0]+']').join(' '))}else o.push(l)}return o.join('\n')}
+$('bConv').onclick=()=>{$('src').value=conv($('src').value);upd()};
+let sc=0,pos=0;const PL='▶ 自動スクロール';
+function stage(on){document.body.classList.toggle('stage',on);clearInterval(sc);sc=0;$('sPlay').textContent=PL;fit();if(on){const b=parseInt(song.info.M.tempo);if(b){$('sBpm').value=b;$('mBpm').value=b}info()}}
+$('bStage').onclick=()=>stage(true);$('sEx').onclick=()=>stage(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')stage(false)});
+function dur(){const m=$('sTm').value.match(/^(\d+):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2];return $('out').querySelectorAll('.row').length*(+$('sBr').value||2)*(+$('sBt').value||4)*60/(+$('sBpm').value||100)}
+function info(){const t=Math.round(dur());$('sInfo').textContent='約'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+['sBpm','sBt','sBr','sTm'].forEach(i=>$(i).oninput=info);
+$('sPlay').onclick=()=>{if(sc){clearInterval(sc);sc=0;$('sPlay').textContent=PL;return}const v=$('pv'),p0=v.scrollTop,sp=Math.max(0,v.scrollHeight-v.clientHeight)/Math.max(1,dur()),t0=performance.now();$('sPlay').textContent='■ 停止';sc=setInterval(()=>{v.scrollTop=p0+sp*(performance.now()-t0)/1000;if(v.scrollTop+v.clientHeight>=v.scrollHeight-1){clearInterval(sc);sc=0;$('sPlay').textContent=PL}},16)};
+$('sMi').onclick=()=>{S.fs=Math.max(8,S.fs-2);applyUI()};$('sPl').onclick=()=>{S.fs=Math.min(60,S.fs+2);applyUI()};
+function fam(n,d){n=(n||'').replace(/["';{}]/g,'').trim();return n?'"'+n+'",'+d:d}
+{const b=document.createElement('button');b.type='button';b.textContent='システムフォント一覧';b.onclick=async()=>{try{const f=await window.queryLocalFonts(),s=[...new Set(f.map(x=>x.family))].sort();$('fl').replaceChildren(...s.map(n=>new Option(n,n)));b.textContent='取得済み('+s.length+')'}catch(e){b.textContent='取得不可: 名前を直接入力'}};$('lay').append(b)}
+function txt(text){const L=text.split('\n'),o=[],M={},W=s=>[...s].reduce((a,c)=>a+(c>'\u2e80'?2:1),0),tr=+$('trs').value;
+L.forEach(l=>{const m=l.match(D);if(!m)return;const k=AL[m[1].toLowerCase()]||m[1].toLowerCase();if(['title','artist','key','capo','tuning','tempo','subtitle'].includes(k))M[k]=m[2]});
+const capo=parseInt(M.capo)||0,sh=tr+($('mode').value==='sound'?capo:0),tu=resolveTuning(M.tuning),h=[];
+if(M.title)o.push(M.title);if(S.ta&&M.artist)o.push(M.artist);
+if(S.tc&&capo)h.push('Capo '+capo);if(S.tt)h.push(tu.n+' ('+tu.notes.join(' ')+')');if(S.tk&&M.key)h.push('Key '+trChord(M.key,sh));if(S.tb&&M.tempo)h.push('BPM '+M.tempo);if(h.length)o.push(h.join(' / '));o.push('');
+let tab=false;
+L.forEach(raw=>{const m=raw.match(D);if(m){const k=AL[m[1].toLowerCase()]||m[1].toLowerCase(),v=m[2];
+if(k==='start_of_chorus'||k==='start_of_verse')o.push('['+(v||(k==='start_of_chorus'?'Chorus':'Verse'))+']');else if(k==='comment')o.push('('+v+')');else if(k==='start_of_tab')tab=true;else if(k==='end_of_tab')tab=false;else if(k==='end_of_chorus'||k==='end_of_verse')o.push('');return}
+if(raw.startsWith('#'))return;if(tab||!/\[[^\]]*\]/.test(raw)){o.push(raw);return}
+const p=raw.split(/\[([^\]]*)\]/);let c='',y=p[0];
+for(let i=1;i<p.length;i+=2){const t=Math.max(W(y),W(c)+(c?1:0));y+=' '.repeat(t-W(y));c+=' '.repeat(t-W(c))+trChord(p[i],sh);y+=p[i+1]||''}
+o.push(c.replace(/\s+$/,''));if(y.trim())o.push(y.replace(/\s+$/,''))});
+return o.join('\n')}
+let DL=null;(async()=>{try{DL=await claude.use('downloads')}catch(e){}if(DL)['bCho','bTxt'].forEach(i=>$(i).hidden=false)})();
+async function dl(name,data){const n=$('note');try{await DL.save({filename:name,data});n.textContent='保存しました: '+name+(name.endsWith('.cho.txt')?'（.cho に改名して利用できます）':'')}catch(e){n.textContent=e&&e.code==='declined'?'キャンセルしました':'保存できませんでした（'+((e&&e.code)||'error')+'）'}setTimeout(()=>n.textContent='',9000)}
+const base=()=>(SET?'setlist':ttl($('src').value).replace(/[^\p{L}\p{N}_ -]/gu,'_'));
+$('bCho').onclick=()=>dl(base()+'.cho.txt',SET?songs.map(s=>s.t).join('\n{new_song}\n'):$('src').value);
+$('bTxt').onclick=()=>dl(base()+'.txt',(SET?songs.map(s=>s.t):[$('src').value]).map(txt).join('\n\n'+'='.repeat(30)+'\n\n'));
+(()=>{const bar=document.querySelector('.bar'),lay=$('lay');
+$('mode').options[0].text='弾く形';$('mode').options[1].text='実音';
+const mn=(t,items)=>{const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('div');d.className='mn';s.textContent=t;p.className='pop';p.append(...items);d.append(s,p);p.addEventListener('click',e=>{if(e.target.closest('button'))d.open=false});return d};
+const m1=mn('曲',[$('bNew'),$('bImp'),$('bSet').parentNode,$('bDel')]),m2=mn('書き出し',[$('bPdf'),$('bCho'),$('bTxt')]),m3=mn('挿入',[$('bVerse'),$('bChorus'),$('bTab'),$('bDef'),$('sym')]);
+$('bChord').after(m3);
+const r=document.createElement('div'),gb=document.createElement('button');r.className='r';gb.type='button';gb.textContent='設定';gb.onclick=()=>lay.classList.toggle('open');r.append(m1,m2,gb,$('bStage'));bar.append(r);
+const hd=document.createElement('div'),x=document.createElement('button');hd.className='lh';hd.innerHTML='<b>設定</b>';x.type='button';x.textContent='✕';x.setAttribute('aria-label','閉じる');x.onclick=()=>lay.classList.remove('open');hd.append(x);lay.prepend(hd);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')lay.classList.remove('open')});
+document.addEventListener('click',e=>document.querySelectorAll('.mn[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}))})();
+{const r=document.querySelector('.bar .r'),d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('div');d.className='mn';s.textContent='♪ メトロノーム';p.className='pop';
+p.innerHTML=`<div class='met'><label>BPM<input id='mBpm' type='number' min='30' max='300' value='100'></label><label>拍<input id='mBt' type='number' min='1' max='12' value='4'></label><label>音量<input id='mVol' type='range' min='5' max='100' value='60'></label><div id='mDots'></div><div class='mrow'><button id='mGo' type='button'>▶ 開始</button><button id='mTap' type='button'>タップ</button><button id='mSong' type='button'>曲のBPM</button></div></div>`;
+d.append(s,p);r.insertBefore(d,r.children[2]);
+const sm=document.createElement('button');sm.id='sMet';sm.type='button';sm.textContent='♪';sm.onclick=()=>metro(!mon);$('sPlay').after(sm);
+let AC=null,mt=0,nb=0,bi=0,mon=false,taps=[];
+const dots=()=>{$('mDots').innerHTML='<i></i>'.repeat(Math.max(1,Math.min(12,+$('mBt').value||4)))};
+const flash=b=>[...$('mDots').children].forEach((e,i)=>e.classList.toggle('on',i===b));
+function clk(t,a){const o=AC.createOscillator(),g=AC.createGain(),v=Math.max(.01,(+$('mVol').value||60)/100);o.frequency.value=a?1500:1000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.08)}
+function tick(){const bpm=Math.max(30,+$('mBpm').value||100),n=Math.max(1,+$('mBt').value||4);while(nb<AC.currentTime+.12){clk(nb,bi===0);const b=bi;setTimeout(()=>flash(b),Math.max(0,(nb-AC.currentTime)*1000));bi=(bi+1)%n;nb+=60/bpm}}
+function metro(on){mon=on;clearInterval(mt);if(on){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();nb=AC.currentTime+.05;bi=0;mt=setInterval(tick,25)}else flash(-1);d.classList.toggle('on',on);$('mGo').textContent=on?'■ 停止':'▶ 開始';sm.textContent=on?'■ ♪':'♪'}
+$('mGo').onclick=()=>metro(!mon);
+$('mBt').addEventListener('input',()=>{dots();bi=0});dots();
+['Bpm','Bt'].forEach(k=>{const a=$('m'+k),b=$('s'+k);a.addEventListener('input',()=>{b.value=a.value;info()});b.addEventListener('input',()=>{a.value=b.value;if(k==='Bt')dots()})});
+$('mTap').onclick=()=>{const n=performance.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);if(taps.length>1){taps=taps.slice(-5);const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);$('mBpm').value=Math.round(Math.min(300,Math.max(30,60000/iv)));$('mBpm').dispatchEvent(new Event('input'))}};
+$('mSong').onclick=()=>{const b=parseInt(song.info.M.tempo);if(b){$('mBpm').value=b;$('mBpm').dispatchEvent(new Event('input'))}}}
+{const m=document.querySelector('main'),g=document.createElement('div');g.className='gut';g.setAttribute('role','separator');$('pv').before(g);
+let p=50;try{p=+localStorage.getItem('cp-split')||50}catch(e){}
+const set=v=>{p=Math.min(80,Math.max(20,v));m.style.gridTemplateColumns=p+'fr 6px '+(100-p)+'fr';try{localStorage.setItem('cp-split',p)}catch(e){}};set(p);
+g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);g.classList.add('dr')};
+g.onpointermove=e=>{if(g.classList.contains('dr')){const r=m.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)}};
+g.onpointerup=()=>g.classList.remove('dr');g.ondblclick=()=>set(50)}
+['bCho','bTxt'].forEach(i=>$(i).hidden=false);
+async function dlr(){DL=DL||await claude.use('downloads');if(!DL)throw {code:'保存機能がこの環境では利用不可'};return DL}
+async function dl(name,data){const n=$('note');try{const D=await dlr();await D.save({filename:name,data});n.textContent='保存しました: '+name+(name.endsWith('.cho.txt')?'（.cho に改名して利用できます）':'')}catch(e){n.textContent=e&&e.code==='declined'?'キャンセルしました':'保存できませんでした（'+((e&&e.code)||'error')+'）'}setTimeout(()=>n.textContent='',9000)}
+const loadJS=u=>new Promise((ok,ng)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ng;document.head.append(s)});
+async function libs(){if(!window.html2canvas)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')}
+async function mkPdf(){const P=PS[S.paper]||PS.A4,l=S.ori==='横',w=l?P[1]:P[0],h=l?P[0]:P[1],mg=+S.mg||0,cw=w-2*mg,ch=h-2*mg;
+await libs();try{await document.fonts.ready}catch(e){}
+const doc=new window.jspdf.jsPDF({unit:'mm',format:[Math.min(w,h),Math.max(w,h)],orientation:l?'l':'p'});let first=true;
+const parts=SET?[...$('out').querySelectorAll('.pgb')].map(e=>e.innerHTML):[$('out').innerHTML];
+for(const html of parts){const c=document.createElement('div');c.className='paper';c.style.cssText=$('paper').style.cssText;
+Object.assign(c.style,{position:'absolute',left:'-99999px',top:'0',width:cw+'mm',padding:'0',zoom:'1',background:'#fff',boxShadow:'none'});
+c.innerHTML=`<div class='${$('out').className}' style='background:none;min-height:0'>${html}</div>`;document.body.append(c);
+const cv=await html2canvas(c,{scale:2,backgroundColor:'#fff'}),W=c.offsetWidth,T=c.scrollHeight,H=ch/cw*W,Y=[];
+if(S.cols===1){const r0=c.getBoundingClientRect().top;c.querySelectorAll('.row,.sp,.cm,.tags,.open,h2,.art,.lbl,pre').forEach(e=>Y.push(e.getBoundingClientRect().bottom-r0));Y.sort((a,b)=>a-b)}
+let y0=0;while(y0<T-1){let y1=Math.min(T,y0+H);if(y1<T){const b=Y.filter(v=>v>y0+H*.5&&v<=y1).pop();if(b)y1=b}
+const sc=cv.width/W,t=document.createElement('canvas');t.width=cv.width;t.height=Math.max(1,Math.round((y1-y0)*sc));t.getContext('2d').drawImage(cv,0,Math.round(y0*sc),cv.width,t.height,0,0,cv.width,t.height);
+if(!first)doc.addPage();first=false;doc.addImage(t.toDataURL('image/png'),'PNG',mg,mg,cw,(y1-y0)/W*cw);y0=y1}
+c.remove()}
+return doc.output('blob')}
+$('bPdf').onclick=async()=>{const n=$('note'),b=$('bPdf');b.disabled=true;n.textContent='PDFを作成中…';
+try{const D=await dlr(),blob=await mkPdf();await D.save({filename:base()+'.pdf',data:blob});n.textContent='保存しました: '+base()+'.pdf'}
+catch(e){n.textContent=e&&e.code==='declined'?'キャンセルしました':'PDFを作成できませんでした。Export → PDF をお使いください'}
+b.disabled=false;setTimeout(()=>n.textContent='',9000)};
+fillSel();applyUI();snap();render();
+</script>
 </body>
 </html>
