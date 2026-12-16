@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>ChordPro Guitar マニュアル</title>
+<meta name="claude:search" content="ギター専用 ChordPro エディタの操作マニュアル。カポ、変則チューニング、ダイアトニックコードのショートカット入力、オンコード、コード表記、用紙設定、PDF出力、ステージモード、メトロノーム、セットリスト管理の使い方を解説する日本語ドキュメント。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--pn:#fbf9f4;--tx:#25221e;--mu:#7b766d;--bd:#dcd7cb;--ac:#8f622a;--cd:#ebe6da;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--pn:#1b1d22;--tx:#e9e6df;--mu:#8d8a82;--bd:#2b2e35;--ac:#d1ad63;--cd:#24262c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15161a;--pn:#1b1d22;--tx:#e9e6df;--mu:#8d8a82;--bd:#2b2e35;--ac:#d1ad63;--cd:#24262c;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 20px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.85 -apple-system,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;letter-spacing:.01em}
+.wrap{max-width:1040px;margin:0 auto;padding:48px 24px 96px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:56px}
+nav{position:sticky;top:32px;align-self:start;font-size:13px;line-height:1.5}
+nav b{display:block;font:500 15px Georgia,"Hiragino Mincho ProN",serif;margin-bottom:14px;letter-spacing:.04em}
+nav a{display:block;padding:5px 0 5px 12px;color:var(--mu);text-decoration:none;border-left:1px solid var(--bd)}
+nav a:hover{color:var(--ac);border-color:var(--ac)}
+header{margin-bottom:48px}
+header small{color:var(--ac);letter-spacing:.18em;font-size:12px}
+h1{font:500 40px/1.25 Georgia,"Hiragino Mincho ProN","Noto Serif JP",serif;margin:8px 0 14px;letter-spacing:.02em}
+header p{color:var(--mu);margin:0;max-width:34em}
+section{padding-top:20px;margin-top:44px;border-top:1px solid var(--bd)}
+h2{font:500 26px/1.4 Georgia,"Hiragino Mincho ProN","Noto Serif JP",serif;margin:0 0 14px}
+h2 span{color:var(--ac);font-size:14px;margin-right:10px;letter-spacing:.1em}
+h3{font-size:15px;margin:30px 0 6px;letter-spacing:.04em}
+p{margin:10px 0}
+ul{padding-left:1.2em;margin:10px 0}li{margin:4px 0}
+code,kbd{font:13px ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--cd);padding:2px 6px;border-radius:5px}
+kbd{border:1px solid var(--bd);border-bottom-width:2px;background:var(--pn);border-radius:5px;padding:1px 6px;white-space:nowrap}
+pre{background:var(--cd);border-radius:10px;padding:16px 18px;overflow-x:auto;line-height:1.7;margin:14px 0}
+pre code{background:none;padding:0}
+.note{border-left:3px solid var(--ac);background:var(--pn);padding:10px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14.5px}
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-weight:500;color:var(--mu);font-size:12.5px;letter-spacing:.06em}
+td:first-child{white-space:nowrap}
+@media (max-width:860px){.wrap{grid-template-columns:1fr;gap:0;padding:32px 18px 72px}nav{position:static;margin-bottom:28px;columns:2}nav b{column-span:all}h1{font-size:30px}}
+@media print{nav{display:none}.wrap{display:block;padding:0}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="目次"><b>目次</b>
+<a href="#start">はじめに</a><a href="#chordpro">ChordPro の書き方</a><a href="#song">曲の設定</a><a href="#input">コードの入力</a><a href="#notation">コードの表記</a><a href="#layout">レイアウトと設定</a><a href="#output">用紙・PDF・書き出し</a><a href="#stage">ステージと自動スクロール</a><a href="#metro">メトロノーム</a><a href="#manage">曲の管理</a><a href="#keys">ショートカット一覧</a><a href="#faq">注意事項</a></nav>
+<main>
+<header><small>USER GUIDE</small><h1>ChordPro Guitar<br>マニュアル</h1><p>ギターに特化した ChordPro エディタの使い方です。左で書き、右でリアルタイムに譜面を確認します。</p></header>
+
+<section id="start"><h2><span>01</span>はじめに</h2>
+<p>画面は左右2つに分かれています。左がエディタ、右が用紙の形をしたプレビューです。間のバーをドラッグすると幅を変えられ、ダブルクリックで半々に戻ります。スマートフォンでは上下に並びます。</p>
+<h3>上部バー</h3>
+<ul><li><b>曲の選択</b>、<b>カポ</b>、<b>チューニング</b>、<b>キー</b>、<b>移調</b>、<b>表示</b>（弾く形／実音）</li><li>右側に <b>曲</b>・<b>書き出し</b>・<b>♪ メトロノーム</b>・<b>設定</b>・<b>ステージ</b></li></ul>
+<h3>エディタ上部</h3>
+<p>戻る／進む、<code>[ ]</code> コード挿入、挿入メニュー、置換、コード行を変換、コピー。その下にダイアトニックコードのパレットとコードビルダーが並びます。</p>
+<div class="note">作業内容はブラウザに自動保存されます。端末やブラウザを変える場合は、事前に<a href="#manage" style="color:var(--ac)">バックアップ</a>を保存してください。</div>
+</section>
+
+<section id="chordpro"><h2><span>02</span>ChordPro の書き方</h2>
+<p>歌詞の中の <code>[ ]</code> にコードを書きます。コードは直後の文字の上に表示されます。</p>
+<pre><code>{title: 夜明けのラグ}
+{artist: サンプル}
+{key: G}
+{capo: 2}
+{tuning: DADGAD}
+
+{start_of_chorus}
+[Am]歩き出そう[D7]いつもの道を
+{end_of_chorus}</code></pre>
+<h3>使える指示（ディレクティブ）</h3>
+<div class="tw"><table><thead><tr><th>指示</th><th>内容</th></tr></thead><tbody>
+<tr><td><code>{title}</code> <code>{t}</code></td><td>曲名</td></tr>
+<tr><td><code>{artist}</code> <code>{subtitle}</code></td><td>アーティスト、サブタイトル</td></tr>
+<tr><td><code>{key: G}</code></td><td>キー（カポ前の弾く形のキー）。ダイアトニック入力に使います</td></tr>
+<tr><td><code>{capo: 2}</code></td><td>カポのフレット位置</td></tr>
+<tr><td><code>{tuning: …}</code></td><td>プリセット名または音名を低音弦から（例: <code>D A D G A D</code>）</td></tr>
+<tr><td><code>{tempo: 96}</code></td><td>BPM。メトロノームとスクロールの初期値になります</td></tr>
+<tr><td><code>{comment}</code> <code>{c}</code></td><td>注記（斜体で表示）</td></tr>
+<tr><td><code>{start_of_verse}</code> <code>{sov}</code></td><td>ヴァース開始（<code>{end_of_verse}</code> <code>{eov}</code> で終了）</td></tr>
+<tr><td><code>{start_of_chorus}</code> <code>{soc}</code></td><td>コーラス開始（<code>{end_of_chorus}</code> <code>{eoc}</code> で終了）</td></tr>
+<tr><td><code>{start_of_tab}</code> <code>{sot}</code></td><td>タブ譜ブロック（等幅で表示。<code>{end_of_tab}</code> <code>{eot}</code> で終了）</td></tr>
+<tr><td><code>{chorus}</code></td><td>直前のコーラスをその位置に再掲</td></tr>
+<tr><td><code>{define: …}</code></td><td>独自のコード押さえ方（<a href="#notation" style="color:var(--ac)">コードの表記</a>参照）</td></tr>
+<tr><td><code>{tags: ライブ, 弾き語り}</code></td><td>曲のタグ。曲の絞り込みに使います</td></tr>
+</tbody></table></div>
+<p>行頭が <code>#</code> の行はコメントとして無視されます。</p>
+</section>
+
+<section id="song"><h2><span>03</span>曲の設定</h2>
+<h3>カポ</h3>
+<p>上部のプルダウンで 0〜12 フレットを選びます。プレビューにカポ位置と、カポ後の開放弦（実音）が出ます。</p>
+<h3>チューニング</h3>
+<p>プリセットは Standard、半音下げ、全音下げ、Drop D、Double Drop D、Drop C、DADGAD、Open G／D／E／A／C です。プルダウンで「カスタム」を選ぶと音名の入力欄が現れます。</p>
+<h3>キー・移調・表示</h3>
+<ul><li><b>キー</b>: 長調12種、短調10種から選びます。ソースの <code>{key}</code> が書き換わります。</li><li><b>移調</b>: −6〜+6 半音。</li><li><b>表示</b>: 「弾く形」はカポ位置を基準にした押さえる形、「実音」はカポを加味した実際に鳴るコードを表示します。</li></ul>
+<h3>編集操作</h3>
+<ul><li><b>戻る／進む</b>: ボタンまたは <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>。履歴は300件までです。</li><li><b>挿入メニュー</b>: ヴァース、コーラス、タブ譜、コード定義、記号（<code>|</code> <code>|:</code> <code>:|</code> <code>↓</code> <code>↑</code> <code>/</code> <code>×2</code>）。タブ譜は現在のチューニングの弦数と音名に合わせた枠になります。</li><li><b>置換</b>（<kbd>Ctrl</kbd>+<kbd>H</kbd>）: 検索語を置き換えます。「コード内のみ」で <code>[ ]</code> の中だけ、「全曲」で全ての曲が対象です。</li><li><b>コード行を変換</b>: 歌詞の上にコードを並べた形式のテキストを貼り付けたあとに押すと、<code>[G]歌詞</code> の形に変換します。位置は文字の桁で揃えます。</li></ul>
+</section>
+
+<section id="input"><h2><span>04</span>コードの入力</h2>
+<h3>ダイアトニックコード</h3>
+<p>キーを設定すると、エディタ上にそのキーの7つのコードが並びます。ボタンを押すか、<kbd>Alt</kbd>+<kbd>1</kbd>〜<kbd>7</kbd> でカーソル位置に <code>[G]</code> のように入ります。短調はナチュラルマイナーです。</p>
+<h3>コードの種類</h3>
+<p>パレット右端のプルダウン、または <kbd>Alt</kbd>+<kbd>0</kbd> で順に切り替えます。選んだ種類は全ボタンに反映されます。<kbd>Alt</kbd>+<kbd>Shift</kbd>+数字は、そのコードだけ 7th にします。</p>
+<div class="tw"><table><thead><tr><th>系統</th><th>種類</th></tr></thead><tbody>
+<tr><td>基本</td><td>標準／7th（ダイアトニックの7度）／maj7固定／7（属七）</td></tr>
+<tr><td>テンション</td><td>9th／11th／13th（度数に応じて maj9、m11、13 などになります）</td></tr>
+<tr><td>付加・代理</td><td>6／6/9／add9／add11／sus4／sus2／7sus4／aug／dim7／m7♭5</td></tr>
+<tr><td>オルタード</td><td>7♭9／7♯9／7♯11／7♭13／maj7♯11</td></tr>
+</tbody></table></div>
+<h3>セカンダリードミナントと借用和音</h3>
+<p>2段目に並びます。<kbd>Alt</kbd>+<kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>I</kbd> <kbd>O</kbd> でも入力できます。</p>
+<ul><li><b>長調</b>: V7/ii、V7/iii、V7/IV、V7/V、V7/vi、iv、♭VII、♭VI、♭III</li><li><b>短調</b>: V、V7、IV、I、I7、♭II</li></ul>
+<h3>オンコード（ベース音）</h3>
+<p>2段目右端の「ベース」で 3rd／5th／♭7／maj7／9th／11th／13th を選ぶと、入力するコードが <code>C/E</code> の形になります（<kbd>Alt</kbd>+<kbd>B</kbd> で切替）。隣の欄に音名を書くと、その音が優先されます。コードにすでに <code>/</code> がある場合は追加しません。</p>
+<h3>コードビルダー</h3>
+<p>キーの設定がなくても使える入力行です。根音、種類（34種）、ベース音を選び、「挿入」を押します。m7♭5、dim7、aug7、mMaj7、7alt、maj13、m13 なども選べます。ボタンには現在の表記スタイルで見たコード名が出ます。</p>
+</section>
+
+<section id="notation"><h2><span>05</span>コードの表記</h2>
+<p>設定の「表示」グループで切り替えます。ソースのコード名は変わらず、表示だけが変わります。</p>
+<div class="tw"><table><thead><tr><th>スタイル</th><th>表示例</th></tr></thead><tbody>
+<tr><td>標準</td><td>Cmaj7　Cm7b5　Cdim　Caug</td></tr>
+<tr><td>ジャズ</td><td>CΔ7　Cø　C°　C+　C-7</td></tr>
+<tr><td>日本式</td><td>CM7　Cm7(♭5)　C7(♯9)</td></tr>
+</tbody></table></div>
+<ul><li><b>♯♭を記号で</b>: B♭、F♯、7♭9 のように記号で表示します。</li><li><b>コード表記</b>: 「ディグリー」にすると、<code>{key}</code> を基準に I、vi、♭VII、ii7 のように表示します。</li></ul>
+<h3>コードの押さえ方（ダイアグラム）</h3>
+<ul><li>プレビューの<b>コードをクリック</b>すると、押さえ方を小さく表示します。</li><li>設定の「ダイアグラム」で、譜面の冒頭または末尾にまとめて表示することもできます。</li><li>標準チューニングでは内蔵の主要コードを使います。それ以外は <code>{define}</code> で定義します。</li></ul>
+<pre><code>{define: Gsus4 frets 3 x 0 0 1 3}</code></pre>
+<p>数字は低音弦から順のフレット番号で、<code>x</code> はミュートです。弦の本数はチューニングに合わせて指定します。変則チューニングでも、定義したコードは図にできます。</p>
+<div class="note">「実音」表示では押さえ方を表示しません。</div>
+</section>
+
+<section id="layout"><h2><span>06</span>レイアウトと設定</h2>
+<p>上部の「設定」で右側のパネルが開きます。Esc または ✕ で閉じます。設定はブラウザに保存され、変更はすぐプレビューに反映されます。</p>
+<div class="tw"><table><thead><tr><th>グループ</th><th>項目</th></tr></thead><tbody>
+<tr><td>歌詞</td><td>フォント（ゴシック／明朝／丸ゴシック／等幅）、フォント名、文字サイズ、行間、字間</td></tr>
+<tr><td>コード</td><td>フォント、フォント名、サイズ、歌詞との間隔、色、太字、斜体</td></tr>
+<tr><td>用紙・印刷</td><td>段組（1〜3）、用紙（A3／A4／A5／B4／B5／Letter）、向き、余白（mm）、ヘッダー、頁番号</td></tr>
+<tr><td>表示</td><td>配色（自動／ダーク／ライト／モノトーン）、コード表記、記号スタイル、♯♭、表示内容（全部／歌詞のみ／コードのみ）、ダイアグラム、タグの表示切替</td></tr>
+</tbody></table></div>
+<h3>システムフォント</h3>
+<p>「歌詞フォント名」「コードフォント名」に、端末にインストール済みのフォント名（例: <code>Yu Mincho</code>）を入力すると、プルダウンより優先されます。「システムフォント一覧」で端末のフォントを候補に出せますが、Chrome 系のブラウザで許可した場合のみ使えます。</p>
+<h3>表示するタグ</h3>
+<p>アーティスト、Capo、チューニング、Key、移調、BPM、開放弦を、それぞれ表示するかどうか選べます。</p>
+</section>
+
+<section id="output"><h2><span>07</span>用紙・PDF・書き出し</h2>
+<p>「書き出し」メニューから保存します。プレビューの用紙は実寸比で表示され、赤い線が改ページの位置の目安です。</p>
+<div class="tw"><table><thead><tr><th>形式</th><th>内容</th></tr></thead><tbody>
+<tr><td>PDF出力</td><td>用紙・余白・フォント・配色の設定どおりにPDFを作成して保存します。行の途中で切れないようにページを分けます。「全曲表示」のときは、1曲ごとに新しいページから始まります。</td></tr>
+<tr><td>.cho保存</td><td>ChordPro のソースをそのまま保存します。ファイル名は <code>曲名.cho.txt</code> になるので、<code>.cho</code> に改名して使えます。</td></tr>
+<tr><td>.txt保存</td><td>コードを歌詞の上に並べたプレーンテキストです。移調、表示モード、タグ表示、コード表記の設定が反映されます。</td></tr>
+</tbody></table></div>
+<div class="note"><b>文字を選択できるPDFが必要なとき:</b> ブラウザの印刷機能による Export → PDF を使ってください。こちらはテキストのまま出力され、ヘッダーと頁番号も入ります。「PDF出力」は画像ベースのため、文字の選択・検索はできません。</div>
+<ul><li>段組（2段以上）で複数ページになる譜面を「PDF出力」で作ると、読む順序が崩れます。その場合は Export → PDF を使ってください。</li><li>ヘッダーと頁番号は、Export → PDF など印刷時の上下余白に入ります。画面のプレビューには出ません。</li></ul>
+</section>
+
+<section id="stage"><h2><span>08</span>ステージと自動スクロール</h2>
+<p>上部の「ステージ」で、暗い背景に譜面だけを全画面表示します。終了は <kbd>Esc</kbd> か「終了」ボタンです。</p>
+<h3>下部バー</h3>
+<ul><li><b>▶ 自動スクロール</b>: 開始・停止。</li><li><b>BPM・拍・小節/行</b>: 1行を何小節で演奏するかから、スクロール速度を計算します。<code>{tempo}</code> があれば BPM は自動で入ります。</li><li><b>時間</b>: <code>3:30</code> のように入れると、その時間で譜面の最後まで流します（BPM の計算より優先）。</li><li>予想の演奏時間が表示されます。</li><li><b>♪</b>: メトロノームの開始・停止。<b>A−／A＋</b>: 文字サイズ。</li><li><b>‹ ›</b>: 前後の曲へ。<b>次の曲へ</b>にチェックを入れると、スクロール終了の約2.5秒後に次の曲へ進んで再生を続けます。</li></ul>
+<p>キーボードでは <kbd>←</kbd> <kbd>→</kbd> で曲の切替、<kbd>Space</kbd> でスクロールの開始・停止ができます。</p>
+</section>
+
+<section id="metro"><h2><span>09</span>メトロノーム</h2>
+<p>上部の「♪ メトロノーム」を開きます。</p>
+<ul><li><b>BPM</b>（30〜300）、<b>拍</b>（1〜12）、<b>音量</b>を設定します。1拍目だけ高い音になり、点が拍に合わせて光ります。</li><li><b>タップ</b>: 拍に合わせて押すとテンポを測ります。</li><li><b>曲のBPM</b>: <code>{tempo}</code> の値を反映します。</li></ul>
+<p>BPM と拍はステージモードの入力と連動しています。</p>
+</section>
+
+<section id="manage"><h2><span>10</span>曲の管理</h2>
+<p>「曲」メニューにまとまっています。</p>
+<ul><li><b>新規／読込／削除</b>: 読込は <code>.cho</code> <code>.txt</code> などのファイルを新しい曲として取り込みます。削除は2回押して確定します。</li><li><b>全曲表示</b>: 全ての曲を続けて表示します。PDFと書き出しも全曲が対象です（.cho は <code>{new_song}</code> で区切られます）。</li><li><b>上へ移動／下へ移動</b>: 曲の順番を入れ替えます。</li><li><b>タグの絞り込み</b>: 曲に <code>{tags: ライブ}</code> を書くと、メニューのタグ選択で絞り込めます。全曲表示と書き出しにも反映されます。</li><li><b>バックアップ（.json）／バックアップから復元</b>: 全曲を保存・読み込みします。復元した曲は、今ある曲の後ろに追加されます。</li></ul>
+<h3>コーラスの再利用</h3>
+<pre><code>{start_of_chorus}
+[Am]歩き出そう[D7]いつもの道を
+{end_of_chorus}
+
+（2番）…
+
+{chorus}</code></pre>
+<p><code>{chorus}</code> の位置に、直前のコーラスが再掲されます。</p>
+</section>
+
+<section id="keys"><h2><span>11</span>ショートカット一覧</h2>
+<p>Mac では <kbd>Alt</kbd> を <kbd>Option</kbd> に読み替えてください。</p>
+<div class="tw"><table><thead><tr><th>キー</th><th>動作</th></tr></thead><tbody>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>戻る</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>進む</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>H</kbd></td><td>検索・置換の表示</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>1</kbd>〜<kbd>7</kbd></td><td>ダイアトニックコードを入力</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>1</kbd>〜<kbd>7</kbd></td><td>7th で入力</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>0</kbd></td><td>コードの種類を切り替え</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>Q</kbd>〜<kbd>O</kbd></td><td>セカンダリードミナント・借用和音を入力</td></tr>
+<tr><td><kbd>Alt</kbd>+<kbd>B</kbd></td><td>オンコードのベース音を切り替え</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>設定パネル・押さえ方の表示・ステージを閉じる</td></tr>
+<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>ステージ中の曲の切替</td></tr>
+<tr><td><kbd>Space</kbd></td><td>ステージ中の自動スクロールの開始・停止</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="faq"><h2><span>12</span>注意事項</h2>
+<ul><li><b>保存先</b>: 曲と設定はこのブラウザの中に保存されます。ブラウザのデータを消すと失われるので、定期的にバックアップを保存してください。</li><li><b>書き出しできない場合</b>: 保存機能がない環境では、書き出しの各ボタンを押しても保存できないことがあります。そのときは画面に理由が表示されます。</li><li><b>ダイアグラムが出ない</b>: 「実音」表示では出ません。標準チューニング以外や辞書にないコードは <code>{define}</code> で定義してください。</li><li><b>Alt キーが効かない</b>: Mac では Option キーを使います。ブラウザや OS の割り当てと重なる場合は、パレットのボタンで入力できます。</li><li><b>外部通信</b>: PDF出力の初回のみ、作成用のライブラリを読み込むため数秒かかります。</li></ul>
+</section>
+</main>
+</div>
+</body>
+</html>
